@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1222">
+<meta name="description" content="מדיטציות ומנטרות בקול שלי">
+<title>הקול שלי</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+:root{
+  --bg:#0e1222;--bg2:#141a33;--card:#1a2040;--card2:#242b54;--line:#313a6a;
+  --text:#ecebf7;--muted:#9ea2c4;--accent:#c8b6ff;--accent-ink:#1b1640;
+  --gold:#f3cf8e;--danger:#ff9a9a;--r:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font-family:"Rubik","Assistant","Noto Sans Hebrew",system-ui,-apple-system,sans-serif}
+body{min-height:100dvh;padding-bottom:190px;
+  background:radial-gradient(120% 55% at 50% -10%,#1e2452 0%,var(--bg) 62%) fixed;
+  overscroll-behavior-y:contain}
+body.lock{overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+input,select{font:inherit;color:inherit}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.solid{fill:currentColor;stroke:none}
+
+.top{display:flex;align-items:center;justify-content:space-between;
+  padding:calc(env(safe-area-inset-top) + 20px) 20px 4px}
+h1{font-size:26px;font-weight:600;margin:0;letter-spacing:.3px}
+.sub{color:var(--muted);font-size:14px;margin-top:2px}
+.icon-btn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
+.icon-btn:active{background:var(--card)}
+
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 20px 14px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:8px 16px;border-radius:999px;background:var(--card);color:var(--muted);
+  font-size:15px;border:1px solid transparent;white-space:nowrap;transition:background .2s,color .2s}
+.chip.on{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.chip.add{border:1px dashed var(--line);background:none}
+.chips.wrap{flex-wrap:wrap;overflow:visible;padding:0}
+
+#list{padding:0 16px;display:flex;flex-direction:column;gap:10px}
+.card{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:var(--r);
+  padding:10px 14px 10px 4px;border:1px solid transparent}
+.card.playing{border-color:var(--accent)}
+.card .play{width:48px;height:48px;border-radius:50%;background:var(--card2);display:grid;place-items:center;
+  flex:none;color:var(--accent)}
+.card .info{flex:1;min-width:0;padding-block:4px}
+.card .name{font-size:16px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .meta{font-size:13px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .icon-btn{width:40px;height:40px}
+.star.on{color:var(--gold)} .star.on svg{fill:var(--gold)}
+.empty{text-align:center;color:var(--muted);padding:56px 30px;line-height:1.8}
+.empty b{color:var(--text);font-weight:500;display:block;font-size:18px;margin-bottom:6px}
+
+.fab-row{position:fixed;inset-inline:0;bottom:calc(env(safe-area-inset-bottom) + 20px);
+  display:flex;justify-content:center;gap:12px;z-index:5;transition:bottom .25s}
+body.has-mini .fab-row{bottom:calc(env(safe-area-inset-bottom) + 96px)}
+.fab{display:flex;align-items:center;gap:8px;padding:15px 24px;border-radius:999px;font-size:16px;font-weight:600;
+  box-shadow:0 10px 28px rgba(0,0,0,.4)}
+.fab.primary{background:var(--accent);color:var(--accent-ink)}
+.fab.secondary{background:var(--card2)}
+
+.mini{position:fixed;inset-inline:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);background:var(--card2);
+  border-radius:20px;padding:10px 14px 10px 10px;display:flex;align-items:center;gap:12px;z-index:6;
+  box-shadow:0 10px 30px rgba(0,0,0,.45);overflow:hidden}
+.mini[hidden]{display:none}
+.mini .t{flex:1;min-width:0}
+.mini .t div:first-child{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini .t div:last-child{font-size:13px;color:var(--muted)}
+.mini .pp{width:46px;height:46px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center}
+.mini .bar{position:absolute;bottom:0;left:0;height:3px;background:var(--accent);width:0}
+
+.scrim{position:fixed;inset:0;background:rgba(5,7,15,.62);opacity:0;pointer-events:none;transition:opacity .25s;z-index:10}
+.scrim.show{opacity:1;pointer-events:auto}
+.sheet{position:fixed;inset-inline:0;bottom:0;background:var(--bg2);border-radius:26px 26px 0 0;
+  padding:8px 20px calc(env(safe-area-inset-bottom) + 24px);z-index:11;transform:translateY(105%);
+  transition:transform .32s cubic-bezier(.2,.8,.2,1);max-height:92dvh;overflow-y:auto;visibility:hidden}
+.sheet.open{transform:none;visibility:visible}
+.sheet.full{top:0;max-height:none;border-radius:0;padding-top:calc(env(safe-area-inset-top) + 8px);
+  background:radial-gradient(110% 50% at 50% 0%,#232a5c 0%,var(--bg) 70%)}
+.grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:6px auto 16px}
+.sheet h2{font-size:20px;font-weight:600;margin:0 0 16px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:14px;color:var(--muted);margin-bottom:6px}
+.input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px;font-size:16px;outline:none}
+.input:focus{border-color:var(--accent)}
+.btns{display:flex;gap:10px;margin-top:8px}
+.btn{flex:1;padding:14px;border-radius:14px;background:var(--card2);font-weight:600;font-size:16px;text-align:center}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.danger{background:none;color:var(--danger);border:1px solid #5a3a4a}
+.btn.ghost{background:none;border:1px solid var(--line)}
+.row-btn{display:flex;align-items:center;gap:14px;width:100%;padding:15px 4px;border-bottom:1px solid var(--line);font-size:16px;text-align:start}
+.row-btn small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.note{color:var(--muted);font-size:13px;line-height:1.6;margin-top:14px}
+
+/* recorder */
+.rec-time{font-size:56px;font-weight:300;text-align:center;font-variant-numeric:tabular-nums;margin:10px 0 4px;direction:ltr}
+.rec-state{text-align:center;color:var(--muted);margin-bottom:18px}
+.rec-state .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff6b6b;margin-inline-end:6px;animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.25}}
+.meter{height:6px;border-radius:3px;background:var(--card);overflow:hidden;margin:0 10px 26px}
+.meter div{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--gold));transition:width .08s}
+.rec-ctrls{display:flex;align-items:center;justify-content:center;gap:26px;margin-bottom:6px}
+.round{width:58px;height:58px;border-radius:50%;background:var(--card2);display:grid;place-items:center}
+.round.stop{width:78px;height:78px;background:#ff6b6b;color:#fff}
+.round small{font-size:11px}
+audio.preview{width:100%;margin:4px 0 18px;height:44px}
+
+/* player */
+.p-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.orb-wrap{display:grid;place-items:center;height:min(42vh,300px)}
+.orb{width:min(52vw,220px);aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle at 50% 40%,#d9cdff 0%,#9c87f0 35%,#4a3f9e 70%,rgba(40,35,100,0) 72%);
+  box-shadow:0 0 80px 10px rgba(160,140,255,.25);animation:breathe 9s ease-in-out infinite;animation-play-state:paused;opacity:.9}
+.orb.on{animation-play-state:running}
+@keyframes breathe{0%,100%{transform:scale(.82)}45%{transform:scale(1.06)}55%{transform:scale(1.06)}}
+.p-title{text-align:center;font-size:22px;font-weight:600;margin:4px 0 2px}
+.p-cat{text-align:center;color:var(--muted);font-size:14px;margin-bottom:6px}
+.p-reps{text-align:center;color:var(--gold);font-size:15px;min-height:22px;margin-bottom:8px}
+#pSeek,.p-times{direction:ltr}
+.p-times{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;margin-top:4px}
+.p-ctrls{display:flex;align-items:center;justify-content:center;gap:30px;margin:16px 0 22px}
+.p-ctrls .big{width:76px;height:76px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center}
+.p-ctrls .big svg{width:30px;height:30px}
+.skip{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:var(--muted);position:relative}
+.skip span{position:absolute;font-size:10px;font-weight:600;top:50%;left:50%;transform:translate(-50%,-38%)}
+.skip svg{width:30px;height:30px}
+.sect{background:var(--card);border-radius:var(--r);padding:14px 14px 16px;margin-bottom:12px}
+.sect h3{margin:0 0 12px;font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px}
+.sect h3 svg{width:18px;height:18px;color:var(--accent)}
+.sect h3 .val{margin-inline-start:auto;color:var(--gold);font-weight:500;font-size:14px}
+.sect .chip{background:var(--card2);padding:7px 14px;font-size:14px}
+.sect .chip.on{background:var(--accent)}
+.sub-row{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.num{width:76px;text-align:center;padding:7px 8px;border-radius:999px;background:var(--card2);border:1px solid var(--line);outline:none}
+.vol{display:flex;align-items:center;gap:10px;margin-top:12px;color:var(--muted);font-size:14px}
+.vol span{width:68px;flex:none;white-space:nowrap}
+
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:24px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);margin-top:-7px;border:0}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--line)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--accent);border:0}
+
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 170px);transform:translate(-50%,20px);
+  background:#2e3666;color:var(--text);padding:12px 18px;border-radius:14px;font-size:15px;opacity:0;
+  transition:all .25s;z-index:100;pointer-events:none;max-width:88vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.cat-row{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.cat-row .n{flex:1}
+.cat-row .c{color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path class="solid" d="M8 5.2v13.6c0 .8.9 1.3 1.6.8l10-6.8c.6-.4.6-1.2 0-1.6l-10-6.8C8.9 3.9 8 4.4 8 5.2z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect class="solid" x="6.5" y="5" width="4" height="14" rx="1.2"/><rect class="solid" x="13.5" y="5" width="4" height="14" rx="1.2"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle class="solid" cx="12" cy="5.5" r="1.7"/><circle class="solid" cx="12" cy="12" r="1.7"/><circle class="solid" cx="12" cy="18.5" r="1.7"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 14.5V19h14v-4.5"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4v3.4h3.4"/></symbol>
+  <symbol id="i-fwd" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4v3.4h-3.4"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 12c2-3 4-3 6 0s4 3 6 0 4-3 6 0M3 17c2-3 4-3 6 0s4 3 6 0 4-3 6 0M3 7c2-3 4-3 6 0s4 3 6 0 4-3 6 0"/></symbol>
+  <symbol id="i-voice" viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></symbol>
+  <symbol id="i-pausebtn" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19h14"/></symbol>
+  <symbol id="i-restore" viewBox="0 0 24 24"><path d="M12 20V9M7.5 13.5L12 9l4.5 4.5M5 5h14"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8 8-9 9z"/><circle cx="8.5" cy="8.5" r="1.4"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8.2-7.5 9.5-4.3-1.3-7.5-5-7.5-9.5V6z"/></symbol>
+</svg>
+
+<header class="top">
+  <div>
+    <h1>הקול שלי</h1>
+    <div class="sub" id="count"></div>
+  </div>
+  <button class="icon-btn" id="btnSettings" aria-label="הגדרות וגיבוי"><svg><use href="#i-more"/></svg></button>
+</header>
+
+<nav class="chips" id="cats"></nav>
+<main id="list"></main>
+
+<div class="fab-row">
+  <button class="fab secondary" id="btnImport"><svg><use href="#i-upload"/></svg>ייבוא</button>
+  <button class="fab primary" id="btnRecord"><svg><use href="#i-mic"/></svg>הקלטה</button>
+</div>
+
+<input type="file" id="fileInput" accept="audio/*,.opus,.ogg,.oga,.m4a,.mp3,.wav,.aac,.webm,.amr,.3gp" multiple hidden>
+<input type="file" id="restoreInput" accept=".zip,application/zip" hidden>
+
+<div class="mini" id="mini" hidden>
+  <button class="pp" id="miniPP" aria-label="נגן/השהה"><svg><use href="#i-play"/></svg></button>
+  <div class="t" id="miniOpen"><div id="miniTitle"></div><div id="miniSub"></div></div>
+  <div class="bar" id="miniBar"></div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+
+<!-- Recorder -->
+<section class="sheet" id="sheetRecord" aria-label="הקלטה">
+  <div class="grab"></div>
+  <div id="recPhase">
+    <h2>הקלטה חדשה</h2>
+    <div class="rec-time" id="recTime">0:00</div>
+    <div class="rec-state" id="recState"><span class="dot"></span>מקליט…</div>
+    <div class="meter"><div id="recLevel"></div></div>
+    <div class="rec-ctrls">
+      <button class="round" id="recCancel" aria-label="ביטול"><svg><use href="#i-x"/></svg></button>
+      <button class="round stop" id="recStop" aria-label="סיום"><svg viewBox="0 0 24 24"><rect class="solid" x="6" y="6" width="12" height="12" rx="2"/></svg></button>
+      <button class="round" id="recPause" aria-label="השהיה"><svg><use href="#i-pausebtn"/></svg></button>
+    </div>
+  </div>
+  <div id="savePhase" hidden>
+    <h2>שמירת ההקלטה</h2>
+    <audio class="preview" id="recPreview" controls></audio>
+    <div class="field"><label for="recName">שם</label><input class="input" id="recName" maxlength="80"></div>
+    <div class="field"><label for="recCat">קטגוריה</label><select class="input" id="recCat"></select></div>
+    <div class="btns">
+      <button class="btn danger" id="recDiscard">מחיקה</button>
+      <button class="btn primary" id="recSave">שמירה</button>
+    </div>
+  </div>
+</section>
+
+<!-- Player -->
+<section class="sheet full" id="sheetPlayer" aria-label="נגן">
+  <div class="p-top">
+    <button class="icon-btn" id="pClose" aria-label="סגירה"><svg><use href="#i-down"/></svg></button>
+    <button class="icon-btn star" id="pStar" aria-label="מועדף"><svg><use href="#i-star"/></svg></button>
+  </div>
+  <div class="orb-wrap"><div class="orb" id="orb"></div></div>
+  <div class="p-title" id="pTitle"></div>
+  <div class="p-cat" id="pCat"></div>
+  <div class="p-reps" id="pReps"></div>
+  <input type="range" id="pSeek" min="0" max="1000" value="0" aria-label="מיקום">
+  <div class="p-times"><span id="pCur">0:00</span><span id="pDur">0:00</span></div>
+  <div class="p-ctrls">
+    <button class="skip" id="pFwd" aria-label="קדימה 15 שניות"><svg><use href="#i-fwd"/></svg><span>15</span></button>
+    <button class="big" id="pPP" aria-label="נגן/השהה"><svg><use href="#i-play"/></svg></button>
+    <button class="skip" id="pBack" aria-label="אחורה 15 שניות"><svg><use href="#i-back"/></svg><span>15</span></button>
+  </div>
+
+  <div class="sect">
+    <h3><svg><use href="#i-repeat"/></svg>חזרות</h3>
+    <div class="chips wrap" id="repModes">
+      <button class="chip" data-v="once">פעם אחת</button>
+      <button class="chip" data-v="inf">בלי סוף</button>
+      <button class="chip" data-v="count">מספר חזרות</button>
+    </div>
+    <div class="sub-row" id="countRow">
+      <button class="chip" data-n="3">3</button>
+      <button class="chip" data-n="7">7</button>
+      <button class="chip" data-n="21">21</button>
+      <button class="chip" data-n="108">108</button>
+      <input class="num" id="countInput" type="number" min="1" max="9999" inputmode="numeric" aria-label="מספר חזרות">
+    </div>
+    <div class="sub-row" id="gapRow">
+      <span>הפסקה בין חזרות:</span>
+      <button class="chip" data-g="0">בלי</button>
+      <button class="chip" data-g="3">3 שנ׳</button>
+      <button class="chip" data-g="5">5 שנ׳</button>
+      <button class="chip" data-g="10">10 שנ׳</button>
+    </div>
+  </div>
+
+  <div class="sect">
+    <h3><svg><use href="#i-moon"/></svg>טיימר שינה<span class="val" id="sleepLeft"></span></h3>
+    <div class="chips wrap" id="sleepChips">
+      <button class="chip" data-m="0">כבוי</button>
+      <button class="chip" data-m="5">5 דק׳</button>
+      <button class="chip" data-m="10">10</button>
+      <button class="chip" data-m="15">15</button>
+      <button class="chip" data-m="20">20</button>
+      <button class="chip" data-m="30">30</button>
+      <button class="chip" data-m="45">45</button>
+      <button class="chip" data-m="60">60</button>
+    </div>
+  </div>
+
+  <div class="sect">
+    <h3><svg><use href="#i-wave"/></svg>צליל רקע</h3>
+    <div class="chips wrap" id="bgChips">
+      <button class="chip" data-b="none">ללא</button>
+      <button class="chip" data-b="rain">גשם</button>
+      <button class="chip" data-b="ocean">ים</button>
+      <button class="chip" data-b="brown">רעש עמוק</button>
+      <button class="chip" data-b="bowl">קערה טיבטית</button>
+    </div>
+    <div class="vol"><span>רקע</span><input type="range" id="bgVol" min="0" max="100" aria-label="עוצמת רקע"></div>
+    <div class="vol"><span>הקול שלי</span><input type="range" id="voiceVol" min="0" max="100" aria-label="עוצמת הקול"></div>
+  </div>
+</section>
+
+<!-- Edit -->
+<section class="sheet" id="sheetEdit" aria-label="עריכה">
+  <div class="grab"></div>
+  <h2>עריכת הקלטה</h2>
+  <div class="field"><label for="edName">שם</label><input class="input" id="edName" maxlength="80"></div>
+  <div class="field"><label for="edCat">קטגוריה</label><select class="input" id="edCat"></select></div>
+  <div class="btns"><button class="btn primary" id="edSave">שמירה</button></div>
+  <div class="btns">
+    <button class="btn ghost" id="edDownload">הורדת הקובץ</button>
+    <button class="btn danger" id="edDelete">מחיקה</button>
+  </div>
+</section>
+
+<!-- Settings -->
+<section class="sheet" id="sheetSettings" aria-label="הגדרות">
+  <div class="grab"></div>
+  <h2>הגדרות וגיבוי</h2>
+  <button class="row-btn" id="sBackup"><svg><use href="#i-save"/></svg><div>גיבוי כל ההקלטות<small>מוריד קובץ ZIP אחד. כדאי לשמור עותק בדרייב.</small></div></button>
+  <button class="row-btn" id="sRestore"><svg><use href="#i-restore"/></svg><div>שחזור מגיבוי<small>טוען קובץ גיבוי שנוצר באפליקציה. הקלטות קיימות לא נמחקות.</small></div></button>
+  <div class="row-btn" style="cursor:default"><svg><use href="#i-shield"/></svg><div id="sStorage">בודק אחסון…</div></div>
+  <h2 style="margin-top:22px;font-size:17px">קטגוריות</h2>
+  <div id="catManage"></div>
+  <p class="note">ההקלטות נשמרות רק בטלפון הזה, בתוך האפליקציה. הסרת האפליקציה או ניקוי נתוני האתר מוחקים אותן, לכן כדאי לגבות מדי פעם.</p>
+</section>
+
+<!-- New category -->
+<section class="sheet" id="sheetCat" aria-label="קטגוריה חדשה">
+  <div class="grab"></div>
+  <h2>קטגוריה חדשה</h2>
+  <div class="field"><input class="input" id="catName" maxlength="30" placeholder="למשל: נשימות"></div>
+  <div class="btns"><button class="btn primary" id="catSave">הוספה</button></div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function fmt(s){
+  if (!isFinite(s) || s < 0) s = 0;
+  s = Math.floor(s);
+  const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+  return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0');
+}
+function fmtDate(t){ return new Date(t).toLocaleDateString('he-IL', {day:'numeric', month:'numeric', year:'2-digit'}); }
+let toastT;
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600); }
+const icon = (id) => `<svg><use href="#${id}"/></svg>`;
+
+/* ---------- storage (IndexedDB) ---------- */
+const DB_NAME = 'hakoli', DB_VER = 1;
+function openDB(){
+  return new Promise((res, rej) => {
+    const r = indexedDB.open(DB_NAME, DB_VER);
+    r.onupgradeneeded = () => {
+      const db = r.result;
+      if (!db.objectStoreNames.contains('recs')) db.createObjectStore('recs', {keyPath: 'id'});
+      if (!db.objectStoreNames.contains('meta')) db.createObjectStore('meta');
+    };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+let dbP;
+const db = () => (dbP ||= openDB());
+const p = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+async function os(name, mode){ return (await db()).transaction(name, mode).objectStore(name); }
+const getAllRecs = async () => p((await os('recs', 'readonly')).getAll());
+const putRec = async r => p((await os('recs', 'readwrite')).put(r));
+const delRec = async id => p((await os('recs', 'readwrite')).delete(id));
+const getMeta = async k => p((await os('meta', 'readonly')).get(k));
+const setMeta = async (k, v) => p((await os('meta', 'readwrite')).put(v, k));
+
+/* ---------- state ---------- */
+const DEFAULT_CATS = [
+  {id:'med', name:'מדיטציות'}, {id:'mantra', name:'מנטרות'},
+  {id:'morning', name:'בוקר'}, {id:'sleep', name:'שינה'}
+];
+let recs = [], cats = [], filter = 'all';
+let settings = {repeat:'once', count:108, gap:0, bg:'none', bgVol:35, voiceVol:100};
+const saveSettings = () => setMeta('settings', settings);
+const saveCats = () => setMeta('cats', cats);
+const catName = id => (cats.find(c => c.id === id) || {}).name || 'ללא קטגוריה';
+
+/* ---------- list UI ---------- */
+function renderCats(){
+  const items = [{id:'all', name:'הכל'}, {id:'fav', name:'★ מועדפים'}, ...cats];
+  $('#cats').innerHTML = items.map(c =>
+    `<button class="chip ${filter === c.id ? 'on' : ''}" data-cat="${esc(c.id)}">${esc(c.name)}</button>`
+  ).join('') + `<button class="chip add" data-cat="__add">+ קטגוריה</button>`;
+}
+function renderList(){
+  const items = recs
+    .filter(r => filter === 'all' || (filter === 'fav' ? r.fav : r.category === filter))
+    .sort((a, b) => b.created - a.created);
+  $('#count').textContent = recs.length ? `${recs.length} הקלטות` : '';
+  if (!items.length){
+    $('#list').innerHTML = recs.length
+      ? `<div class="empty"><b>אין כאן הקלטות עדיין</b>אפשר להקליט חדשה או לשייך הקלטה קיימת לקטגוריה הזאת.</div>`
+      : `<div class="empty"><b>ברוך הבא</b>לוחצים על "הקלטה" כדי להקליט מדיטציה או מנטרה בקול שלך,<br>או על "ייבוא" כדי להוסיף קובץ שמור.<br>אפשר גם לשתף הקלטה מוואטסאפ ישירות לאפליקציה.</div>`;
+    return;
+  }
+  $('#list').innerHTML = items.map(r => {
+    const isCur = cur && cur.id === r.id;
+    const playingNow = isCur && isActive();
+    return `<div class="card ${isCur ? 'playing' : ''}" data-id="${r.id}">
+      <button class="play" data-act="play" aria-label="נגן">${icon(playingNow ? 'i-pause' : 'i-play')}</button>
+      <div class="info" data-act="play">
+        <div class="name">${esc(r.name)}</div>
+        <div class="meta">${esc(catName(r.category))} · ${r.duration ? fmt(r.duration) : '—'} · ${fmtDate(r.created)}</div>
+      </div>
+      <button class="icon-btn star ${r.fav ? 'on' : ''}" data-act="fav" aria-label="מועדף">${icon('i-star')}</button>
+      <button class="icon-btn" data-act="edit" aria-label="עריכה">${icon('i-more')}</button>
+    </div>`;
+  }).join('');
+}
+function catOptions(sel){
+  return `<option value="">ללא קטגוריה</option>` +
+    cats.map(c => `<option value="${esc(c.id)}" ${c.id === sel ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
+}
+const defaultCat = () => (filter !== 'all' && filter !== 'fav') ? filter : '';
+
+$('#cats').addEventListener('click', e => {
+  const b = e.target.closest('[data-cat]'); if (!b) return;
+  if (b.dataset.cat === '__add'){ $('#catName').value = ''; openSheet('sheetCat'); setTimeout(() => $('#catName').focus(), 300); return; }
+  filter = b.dataset.cat; renderCats(); renderList();
+});
+$('#list').addEventListener('click', async e => {
+  const a = e.target.closest('[data-act]'); if (!a) return;
+  const id = a.closest('.card').dataset.id;
+  const r = recs.find(x => x.id === id); if (!r) return;
+  if (a.dataset.act === 'play'){
+    if (cur && cur.id === id){ togglePlay(); }
+    else { await playRec(r); openSheet('sheetPlayer'); }
+  } else if (a.dataset.act === 'fav'){
+    r.fav = !r.fav; await putRec(r); renderList(); if (cur && cur.id === id) renderPlayer();
+  } else if (a.dataset.act === 'edit'){
+    openEdit(r);
+  }
+});
+
+/* ---------- sheets + back button ---------- */
+const stack = [];
+const scrim = $('#scrim');
+function openSheet(id){
+  if (stack.includes(id)) return;
+  const el = document.getElementById(id);
+  el.style.zIndex = 12 + stack.length * 2;
+  scrim.style.zIndex = 11 + stack.length * 2;
+  el.classList.add('open'); scrim.classList.add('show'); document.body.classList.add('lock');
+  stack.push(id);
+  history.pushState({sheet: id}, '');
+}
+function closeSheet(){ if (stack.length) history.back(); }
+window.addEventListener('popstate', () => {
+  const id = stack[stack.length - 1]; if (!id) return;
+  if (id === 'sheetRecord' && R.mr && R.mr.state !== 'inactive'){
+    if (!confirm('לעצור ולמחוק את ההקלטה?')){ history.pushState({sheet: id}, ''); return; }
+    discardRecording();
+  }
+  stack.pop();
+  document.getElementById(id).classList.remove('open');
+  if (stack.length) scrim.style.zIndex = 11 + (stack.length - 1) * 2;
+  else { scrim.classList.remove('show'); document.body.classList.remove('lock'); }
+  if (id === 'sheetRecord') resetRecorderUI();
+});
+scrim.addEventListener('click', () => { if (stack[stack.length - 1] !== 'sheetPlayer') closeSheet(); });
+$$('.grab').forEach(g => g.addEventListener('click', closeSheet));
+
+/* ---------- categories ---------- */
+$('#catSave').addEventListener('click', async () => {
+  const n = $('#catName').value.trim(); if (!n) return;
+  const c = {id: 'c' + uid(), name: n}; cats.push(c); await saveCats();
+  filter = c.id; renderCats(); renderList(); renderCatManage(); closeSheet();
+});
+$('#catName').addEventListener('keydown', e => { if (e.key === 'Enter') $('#catSave').click(); });
+function renderCatManage(){
+  $('#catManage').innerHTML = cats.map(c => {
+    const n = recs.filter(r => r.category === c.id).length;
+    return `<div class="cat-row" data-id="${esc(c.id)}"><span class="n">${esc(c.name)}</span><span class="c">${n}</span>
+      <button class="icon-btn" data-act="rename" aria-label="שינוי שם">${icon('i-tag')}</button>
+      <button class="icon-btn" data-act="del" aria-label="מחיקה">${icon('i-trash')}</button></div>`;
+  }).join('') || '<p class="note">אין קטגוריות.</p>';
+}
+$('#catManage').addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const id = b.closest('.cat-row').dataset.id; const c = cats.find(x => x.id === id);
+  if (b.dataset.act === 'rename'){
+    const n = prompt('שם חדש לקטגוריה', c.name); if (!n || !n.trim()) return;
+    c.name = n.trim();
+  } else {
+    if (!confirm(`למחוק את הקטגוריה "${c.name}"? ההקלטות עצמן יישארו, בלי קטגוריה.`)) return;
+    cats = cats.filter(x => x.id !== id);
+    for (const r of recs.filter(r => r.category === id)){ r.category = ''; await putRec(r); }
+    if (filter === id) filter = 'all';
+  }
+  await saveCats(); renderCats(); renderList(); renderCatManage();
+});
+
+/* ---------- recorder ---------- */
+const R = {mr:null, stream:null, chunks:[], acc:0, seg:0, timer:null, ac:null, raf:0, blob:null, mime:'', url:null, wake:null};
+function recElapsed(){ return R.acc + (R.mr && R.mr.state === 'recording' ? performance.now() - R.seg : 0); }
+$('#btnRecord').addEventListener('click', startRecording);
+async function startRecording(){
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder){
+    toast('הדפדפן הזה לא תומך בהקלטה'); return;
+  }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true}}); }
+  catch (e){ toast('אין גישה למיקרופון. צריך לאשר את ההרשאה.'); return; }
+  pausePlayback();
+  const types = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+  const mime = types.find(t => MediaRecorder.isTypeSupported(t)) || '';
+  const mr = new MediaRecorder(stream, mime ? {mimeType: mime, audioBitsPerSecond: 96000} : undefined);
+  Object.assign(R, {mr, stream, chunks: [], acc: 0, seg: performance.now(), mime: mr.mimeType || mime || 'audio/webm', blob: null});
+  mr.ondataavailable = e => { if (e.data && e.data.size) R.chunks.push(e.data); };
+  mr.onstop = onRecStop;
+  mr.start(1000);
+  // level meter
+  try {
+    R.ac = new (window.AudioContext || window.webkitAudioContext)();
+    const an = R.ac.createAnalyser(); an.fftSize = 512;
+    R.ac.createMediaStreamSource(stream).connect(an);
+    const buf = new Uint8Array(an.fftSize);
+    const draw = () => {
+      an.getByteTimeDomainData(buf);
+      let peak = 0; for (const v of buf) peak = Math.max(peak, Math.abs(v - 128));
+      $('#recLevel').style.width = Math.min(100, peak / 128 * 160) + '%';
+      R.raf = requestAnimationFrame(draw);
+    };
+    draw();
+  } catch (e){}
+  R.timer = setInterval(() => { $('#recTime').textContent = fmt(recElapsed() / 1000); }, 250);
+  try { R.wake = await navigator.wakeLock?.request('screen'); } catch (e){}
+  $('#recTime').textContent = '0:00';
+  $('#recState').innerHTML = '<span class="dot"></span>מקליט…';
+  $('#recPause').innerHTML = icon('i-pausebtn');
+  openSheet('sheetRecord');
+}
+function stopMeter(){
+  cancelAnimationFrame(R.raf); clearInterval(R.timer);
+  try { R.ac && R.ac.close(); } catch (e){}
+  R.ac = null;
+  R.stream && R.stream.getTracks().forEach(t => t.stop());
+  try { R.wake && R.wake.release(); } catch (e){}
+  R.wake = null;
+}
+$('#recPause').addEventListener('click', () => {
+  if (!R.mr) return;
+  if (R.mr.state === 'recording'){
+    R.acc = recElapsed(); R.mr.pause();
+    $('#recState').textContent = 'מושהה'; $('#recPause').innerHTML = icon('i-mic');
+  } else if (R.mr.state === 'paused'){
+    R.seg = performance.now(); R.mr.resume();
+    $('#recState').innerHTML = '<span class="dot"></span>מקליט…'; $('#recPause').innerHTML = icon('i-pausebtn');
+  }
+});
+$('#recStop').addEventListener('click', () => {
+  if (!R.mr || R.mr.state === 'inactive') return;
+  R.acc = recElapsed(); R.keep = true; R.mr.stop(); stopMeter();
+});
+$('#recCancel').addEventListener('click', () => {
+  if (recElapsed() > 5000 && !confirm('לבטל ולמחוק את ההקלטה?')) return;
+  discardRecording(); closeSheet();
+});
+function discardRecording(){
+  if (R.mr && R.mr.state !== 'inactive'){ R.keep = false; R.mr.stop(); }
+  stopMeter(); R.mr = null; R.chunks = []; R.blob = null;
+}
+function onRecStop(){
+  if (!R.keep){ R.mr = null; return; }
+  R.keep = false;
+  R.blob = new Blob(R.chunks, {type: R.mime.split(';')[0]});
+  R.mr = null;
+  if (R.url) URL.revokeObjectURL(R.url);
+  R.url = URL.createObjectURL(R.blob);
+  $('#recPreview').src = R.url;
+  const d = new Date();
+  $('#recName').value = 'הקלטה ' + d.toLocaleDateString('he-IL', {day:'numeric', month:'numeric'}) + ' ' + d.toLocaleTimeString('he-IL', {hour:'2-digit', minute:'2-digit'});
+  $('#recCat').innerHTML = catOptions(defaultCat());
+  $('#recPhase').hidden = true; $('#savePhase').hidden = false;
+}
+function resetRecorderUI(){
+  $('#recPreview').pause(); $('#recPreview').removeAttribute('src');
+  if (R.url){ URL.revokeObjectURL(R.url); R.url = null; }
+  $('#recPhase').hidden = false; $('#savePhase').hidden = true; R.blob = null;
+}
+$('#recSave').addEventListener('click', async () => {
+  if (!R.blob) return;
+  const r = {id: uid(), name: $('#recName').value.trim() || 'הקלטה', category: $('#recCat').value, fav: false,
+    duration: R.acc / 1000, created: Date.now(), mime: R.blob.type, blob: R.blob};
+  try { await putRec(r); }
+  catch (e){ toast('השמירה נכשלה: אין מספיק מקום?'); return; }
+  recs.push(r); requestPersist(); renderList(); closeSheet(); toast('ההקלטה נשמרה');
+});
+$('#recDiscard').addEventListener('click', () => { if (confirm('למחוק את ההקלטה בלי לשמור?')) closeSheet(); });
+
+/* ---------- import ---------- */
+$('#btnImport').addEventListener('click', () => $('#fileInput').click());
+$('#fileInput').addEventListener('change', async e => {
+  const files = [...e.target.files]; e.target.value = '';
+  const added = await importFiles(files, defaultCat());
+  if (!added.length) return;
+  renderList();
+  if (added.length === 1) openEdit(added[0]); else toast(`נוספו ${added.length} הקלטות`);
+});
+async function importFiles(files, category){
+  const added = [];
+  for (const f of files){
+    const blob = new Blob([f], {type: f.type || guessMime(f.name)});
+    const r = {id: uid(), name: f.name.replace(/\.[^.]+$/, '') || 'הקלטה', category, fav: false,
+      duration: await getDuration(blob), created: Date.now(), mime: blob.type, blob};
+    try { await putRec(r); recs.push(r); added.push(r); } catch (e){ toast('לא הצלחתי לשמור את ' + f.name); }
+  }
+  if (added.length) requestPersist();
+  return added;
+}
+function guessMime(n){
+  const ext = (n.split('.').pop() || '').toLowerCase();
+  return ({mp3:'audio/mpeg', m4a:'audio/mp4', aac:'audio/aac', wav:'audio/wav', ogg:'audio/ogg', oga:'audio/ogg',
+    opus:'audio/ogg', webm:'audio/webm', amr:'audio/amr', '3gp':'audio/3gpp'})[ext] || 'audio/mpeg';
+}
+function getDuration(blob){
+  return new Promise(res => {
+    const a = new Audio(); const u = URL.createObjectURL(blob); let done = false;
+    const fin = d => { if (done) return; done = true; URL.revokeObjectURL(u); a.removeAttribute('src'); res(isFinite(d) && d > 0 ? d : 0); };
+    a.preload = 'metadata';
+    a.onloadedmetadata = () => {
+      if (isFinite(a.duration)) fin(a.duration);
+      else { a.ondurationchange = () => { if (isFinite(a.duration)) fin(a.duration); }; a.currentTime = 1e101; }
+    };
+    a.onerror = () => fin(0);
+    setTimeout(() => fin(a.duration), 6000);
+    a.src = u;
+  });
+}
+
+/* ---------- edit ---------- */
+let editing = null;
+function openEdit(r){
+  editing = r;
+  $('#edName').value = r.name; $('#edCat').innerHTML = catOptions(r.category);
+  openSheet('sheetEdit');
+}
+$('#edSave').addEventListener('click', async () => {
+  editing.name = $('#edName').value.trim() || editing.name; editing.category = $('#edCat').value;
+  await putRec(editing); renderList(); if (cur && cur.id === editing.id) renderPlayer(); closeSheet();
+});
+$('#edDelete').addEventListener('click', async () => {
+  if (!confirm(`למחוק לצמיתות את "${editing.name}"?`)) return;
+  if (cur && cur.id === editing.id) stopAll();
+  await delRec(editing.id); recs = recs.filter(r => r.id !== editing.id);
+  renderList(); closeSheet(); toast('נמחק');
+});
+$('#edDownload').addEventListener('click', () => {
+  const ext = extFor(editing.mime);
+  download(editing.blob, safeName(editing.name) + '.' + ext);
+});
+const safeName = n => n.replace(/[\\/:*?"<>|]+/g, '_').slice(0, 60) || 'recording';
+function extFor(m){
+  m = (m || '').split(';')[0];
+  return ({'audio/webm':'webm', 'audio/mp4':'m4a', 'audio/mpeg':'mp3', 'audio/ogg':'ogg', 'audio/wav':'wav',
+    'audio/x-wav':'wav', 'audio/aac':'aac', 'audio/amr':'amr', 'audio/3gpp':'3gp'})[m] || 'audio';
+}
+function download(blob, name){
+  const u = URL.createObjectURL(blob); const a = document.createElement('a');
+  a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 10000);
+}
+
+/* ---------- player ---------- */
+const voice = new Audio(); voice.preload = 'auto';
+const bgA = new Audio(); bgA.loop = true;
+let cur = null, curUrl = null, reps = 0, gapTimer = null, playing = false, seeking = false;
+const isActive = () => playing || !bgA.paused;
+
+function loadVoice(url){
+  return new Promise(res => {
+    let done = false;
+    const fin = () => { if (done) return; done = true; voice.removeEventListener('durationchange', onDur); res(); };
+    const onDur = () => { if (isFinite(voice.duration)){ voice.currentTime = 0; fin(); } };
+    voice.addEventListener('loadedmetadata', () => {
+      if (isFinite(voice.duration)) fin();
+      else { voice.addEventListener('durationchange', onDur); voice.currentTime = 1e101; } // Chrome webm fix
+    }, {once: true});
+    voice.addEventListener('error', fin, {once: true});
+    setTimeout(fin, 4000);
+    voice.src = url; voice.load();
+  });
+}
+const voiceDur = () => isFinite(voice.duration) && voice.duration > 0 ? voice.duration : (cur ? cur.duration : 0);
+
+async function playRec(r){
+  clearTimeout(gapTimer);
+  if (curUrl) URL.revokeObjectURL(curUrl);
+  cur = r; curUrl = URL.createObjectURL(r.blob); reps = 0;
+  await loadVoice(curUrl);
+  if (!r.duration && isFinite(voice.duration)){ r.duration = voice.duration; putRec(r); }
+  await resume(true);
+}
+async function resume(fromStart){
+  if (!cur) return;
+  if (fromStart || voice.ended){ voice.currentTime = 0; reps = 0; }
+  voice.volume = settings.voiceVol / 100;
+  playing = true;
+  try { await voice.play(); } catch (e){ playing = false; toast('לא הצלחתי לנגן את הקובץ'); }
+  startBg();
+  setSession(); updateUI();
+}
+function pausePlayback(){
+  clearTimeout(gapTimer);
+  voice.pause(); bgA.pause(); playing = false;
+  updateUI();
+}
+function stopAll(){
+  pausePlayback(); cur = null;
+  if (curUrl){ URL.revokeObjectURL(curUrl); curUrl = null; }
+  voice.removeAttribute('src'); voice.load();
+  $('#mini').hidden = true; document.body.classList.remove('has-mini');
+  if (stack.includes('sheetPlayer')) closeSheet();
+  renderList();
+}
+function togglePlay(){ if (isActive()) pausePlayback(); else resume(false); }
+
+voice.addEventListener('ended', () => {
+  reps++;
+  const more = settings.repeat === 'inf' || (settings.repeat === 'count' && reps < settings.count);
+  if (more && playing){
+    const go = () => { if (!playing) return; voice.currentTime = 0; voice.play().catch(() => {}); updateUI(); };
+    if (settings.gap) gapTimer = setTimeout(go, settings.gap * 1000); else go();
+  } else {
+    playing = false;
+    if (!sleepEnd) bgA.pause();
+  }
+  updateUI();
+});
+voice.addEventListener('timeupdate', updateProgress);
+
+function startBg(){
+  if (settings.bg === 'none'){ bgA.pause(); return; }
+  const url = genAmbient(settings.bg);
+  if (bgA.dataset.t !== settings.bg){ bgA.src = url; bgA.dataset.t = settings.bg; }
+  bgA.volume = settings.bgVol / 100;
+  bgA.play().catch(() => {});
+}
+
+function updateProgress(){
+  const d = voiceDur(), t = voice.currentTime || 0;
+  if (!seeking){ $('#pSeek').value = d ? Math.round(t / d * 1000) : 0; }
+  $('#pCur').textContent = fmt(t); $('#pDur').textContent = fmt(d);
+  $('#miniBar').style.width = (d ? t / d * 100 : 0) + '%';
+  if ('mediaSession' in navigator && d && navigator.mediaSession.setPositionState){
+    try { navigator.mediaSession.setPositionState({duration: d, position: Math.min(t, d), playbackRate: 1}); } catch (e){}
+  }
+}
+function repsText(){
+  if (!cur || settings.repeat === 'once') return '';
+  const n = Math.min(reps + 1, settings.repeat === 'count' ? settings.count : Infinity);
+  return settings.repeat === 'count' ? `חזרה ${n} מתוך ${settings.count}` : `חזרה ${n}`;
+}
+function renderPlayer(){
+  if (!cur) return;
+  $('#pTitle').textContent = cur.name;
+  $('#pCat').textContent = catName(cur.category);
+  $('#pStar').classList.toggle('on', !!cur.fav);
+  $('#miniTitle').textContent = cur.name;
+}
+function updateUI(){
+  const on = isActive();
+  const ic = icon(on ? 'i-pause' : 'i-play');
+  $('#pPP').innerHTML = ic; $('#miniPP').innerHTML = ic;
+  $('#orb').classList.toggle('on', on);
+  $('#pReps').textContent = repsText();
+  const sub = repsText() || (on ? 'מתנגן' : 'מושהה');
+  $('#miniSub').textContent = sub + (sleepEnd ? ' · טיימר ' + fmt((sleepEnd - Date.now()) / 1000) : '');
+  if (cur){ $('#mini').hidden = false; document.body.classList.add('has-mini'); }
+  renderPlayer(); updateProgress(); renderList();
+  if ('mediaSession' in navigator) navigator.mediaSession.playbackState = on ? 'playing' : 'paused';
+}
+function setSession(){
+  if (!('mediaSession' in navigator) || !cur) return;
+  navigator.mediaSession.metadata = new MediaMetadata({
+    title: cur.name, artist: 'הקול שלי', album: catName(cur.category),
+    artwork: [{src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png'}]
+  });
+}
+if ('mediaSession' in navigator){
+  const ms = navigator.mediaSession;
+  const h = (a, f) => { try { ms.setActionHandler(a, f); } catch (e){} };
+  h('play', () => resume(false));
+  h('pause', pausePlayback);
+  h('stop', pausePlayback);
+  h('seekbackward', () => skip(-15));
+  h('seekforward', () => skip(15));
+  h('previoustrack', () => { voice.currentTime = 0; });
+  h('seekto', d => { voice.currentTime = d.seekTime; });
+}
+function skip(s){ if (!cur) return; voice.currentTime = Math.max(0, Math.min(voiceDur() - 0.1, voice.currentTime + s)); updateProgress(); }
+
+$('#pPP').addEventListener('click', togglePlay);
+$('#miniPP').addEventListener('click', togglePlay);
+$('#miniOpen').addEventListener('click', () => openSheet('sheetPlayer'));
+$('#pClose').addEventListener('click', closeSheet);
+$('#pBack').addEventListener('click', () => skip(-15));
+$('#pFwd').addEventListener('click', () => skip(15));
+$('#pStar').addEventListener('click', async () => { if (!cur) return; cur.fav = !cur.fav; await putRec(cur); renderPlayer(); renderList(); });
+$('#pSeek').addEventListener('input', () => { seeking = true; $('#pCur').textContent = fmt($('#pSeek').value / 1000 * voiceDur()); });
+$('#pSeek').addEventListener('change', () => { voice.currentTime = $('#pSeek').value / 1000 * voiceDur(); seeking = false; updateProgress(); });
+
+/* repeat controls */
+function renderControls(){
+  $$('#repModes .chip').forEach(c => c.classList.toggle('on', c.dataset.v === settings.repeat));
+  $('#countRow').style.display = settings.repeat === 'count' ? '' : 'none';
+  $('#gapRow').style.display = settings.repeat === 'once' ? 'none' : '';
+  $$('#countRow .chip').forEach(c => c.classList.toggle('on', +c.dataset.n === settings.count));
+  if (document.activeElement !== $('#countInput')) $('#countInput').value = settings.count;
+  $$('#gapRow .chip').forEach(c => c.classList.toggle('on', +c.dataset.g === settings.gap));
+  $$('#sleepChips .chip').forEach(c => c.classList.toggle('on', +c.dataset.m === sleepMin));
+  $$('#bgChips .chip').forEach(c => c.classList.toggle('on', c.dataset.b === settings.bg));
+  $('#bgVol').value = settings.bgVol; $('#voiceVol').value = settings.voiceVol;
+}
+$('#repModes').addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; settings.repeat = c.dataset.v; saveSettings(); renderControls(); updateUI(); });
+$('#countRow').addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; settings.count = +c.dataset.n; saveSettings(); renderControls(); updateUI(); });
+$('#countInput').addEventListener('change', e => { const n = Math.max(1, Math.min(9999, parseInt(e.target.value) || 1)); settings.count = n; saveSettings(); renderControls(); updateUI(); });
+$('#gapRow').addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; settings.gap = +c.dataset.g; saveSettings(); renderControls(); });
+$('#bgChips').addEventListener('click', e => {
+  const c = e.target.closest('.chip'); if (!c) return;
+  settings.bg = c.dataset.b; saveSettings(); renderControls();
+  if (settings.bg === 'none') bgA.pause();
+  else if (playing || !bgA.paused) startBg();
+  else { startBg(); toast('צליל הרקע מתנגן. הוא ימשיך גם עם ההקלטה.'); }
+  updateUI();
+});
+$('#bgVol').addEventListener('input', e => { settings.bgVol = +e.target.value; if (!fading) bgA.volume = settings.bgVol / 100; });
+$('#bgVol').addEventListener('change', saveSettings);
+$('#voiceVol').addEventListener('input', e => { settings.voiceVol = +e.target.value; if (!fading) voice.volume = settings.voiceVol / 100; });
+$('#voiceVol').addEventListener('change', saveSettings);
+
+/* sleep timer */
+let sleepEnd = 0, sleepMin = 0, sleepInt = null, fading = false;
+$('#sleepChips').addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; setSleep(+c.dataset.m); });
+function setSleep(min){
+  sleepMin = min; clearInterval(sleepInt);
+  sleepEnd = min ? Date.now() + min * 60000 : 0;
+  if (min){ sleepInt = setInterval(tickSleep, 1000); toast(`ההשמעה תיעצר בעוד ${min} דקות`); }
+  tickSleep(); renderControls();
+}
+function tickSleep(){
+  if (!sleepEnd){ $('#sleepLeft').textContent = ''; return; }
+  const left = sleepEnd - Date.now();
+  $('#sleepLeft').textContent = fmt(Math.max(0, left) / 1000);
+  const ms = $('#miniSub'); if (ms && cur) ms.textContent = (repsText() || (isActive() ? 'מתנגן' : 'מושהה')) + ' · טיימר ' + fmt(Math.max(0, left) / 1000);
+  if (left <= 0 && !fading){ clearInterval(sleepInt); fadeOutAndStop(); }
+}
+function fadeOutAndStop(){
+  fading = true;
+  const v0 = voice.volume, b0 = bgA.volume, steps = 40; let i = 0;
+  const t = setInterval(() => {
+    i++; const k = 1 - i / steps;
+    voice.volume = Math.max(0, v0 * k); bgA.volume = Math.max(0, b0 * k);
+    if (i >= steps){
+      clearInterval(t); pausePlayback();
+      voice.volume = settings.voiceVol / 100; bgA.volume = settings.bgVol / 100;
+      fading = false; sleepEnd = 0; sleepMin = 0; tickSleep(); renderControls(); updateUI();
+    }
+  }, 200);
+}
+
+/* ---------- ambient sound generator (no files needed) ---------- */
+const ambientCache = {};
+function genAmbient(type){
+  if (ambientCache[type]) return ambientCache[type];
+  const sr = 22050, L = 20, N = sr * L, F = sr, M = N + F;
+  const b = new Float32Array(M);
+  const rnd = () => Math.random() * 2 - 1;
+  if (type === 'brown' || type === 'ocean'){
+    let last = 0;
+    for (let i = 0; i < M; i++){ last = (last + 0.02 * rnd()) / 1.02; b[i] = last * 3.5; }
+    if (type === 'ocean'){
+      let p0 = 0, p1 = 0;
+      for (let i = 0; i < M; i++){
+        const t = i / sr;
+        const s = Math.sin(Math.PI * t / 10); const env = 0.12 + 0.88 * s * s;          // 10 s waves
+        const w = rnd(); p0 = 0.97 * p0 + w * 0.3; p1 = 0.6 * p1 + w * 0.6;
+        const foam = (p0 + p1) * 0.12 * Math.pow(env, 3);
+        b[i] = b[i] * env + foam;
+      }
+    }
+  } else if (type === 'rain'){
+    let b0 = 0, b1 = 0, b2 = 0;
+    for (let i = 0; i < M; i++){
+      const w = rnd();
+      b0 = 0.99765 * b0 + w * 0.0990460; b1 = 0.96300 * b1 + w * 0.2965164; b2 = 0.57000 * b2 + w * 1.0526913;
+      b[i] = (b0 + b1 + b2 + w * 0.1848) * 0.06;
+    }
+    const drops = L * 40;
+    for (let k = 0; k < drops; k++){
+      const pos = Math.floor(Math.random() * (M - sr)); const amp = 0.04 + Math.random() * 0.18;
+      const dec = sr * (0.002 + Math.random() * 0.006);
+      for (let j = 0; j < sr * 0.03; j++) b[pos + j] += amp * rnd() * Math.exp(-j / dec);
+    }
+    let y = 0, xp = 0; // gentle high-pass
+    for (let i = 0; i < M; i++){ y = 0.985 * (y + b[i] - xp); xp = b[i]; b[i] = y; }
+  } else if (type === 'bowl'){
+    // all partials repeat exactly every 20 s → seamless loop
+    const parts = [[136.1, .5, .1], [204.15, .14, .05], [272.2, .22, .15], [408.3, .1, .2], [544.4, .05, .25]];
+    for (let i = 0; i < M; i++){
+      const t = i / sr; let v = 0;
+      for (const [f, a, bt] of parts) v += a * (0.75 + 0.25 * Math.sin(2 * Math.PI * bt * t)) * Math.sin(2 * Math.PI * f * t);
+      b[i] = v;
+    }
+  }
+  const out = new Float32Array(N);
+  for (let i = 0; i < N; i++) out[i] = b[i];
+  for (let i = 0; i < F; i++){ const k = i / F; out[i] = b[i] * Math.sqrt(k) + b[N + i] * Math.sqrt(1 - k); }
+  let peak = 0; for (const v of out) peak = Math.max(peak, Math.abs(v));
+  const g = peak ? 0.8 / peak : 1;
+  return (ambientCache[type] = URL.createObjectURL(wav(out, sr, g)));
+}
+function wav(data, sr, gain){
+  const buf = new ArrayBuffer(44 + data.length * 2), v = new DataView(buf);
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + data.length * 2, true); w(8, 'WAVE'); w(12, 'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true);
+  v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, data.length * 2, true);
+  for (let i = 0; i < data.length; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, data[i] * gain)) * 32767, true);
+  return new Blob([buf], {type: 'audio/wav'});
+}
+
+/* ---------- backup (zip) ---------- */
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++){ let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u8){ let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function makeZip(files){
+  const enc = new TextEncoder(), parts = [], central = []; let off = 0, cdSize = 0;
+  for (const f of files){
+    const nm = enc.encode(f.name), len = f.data.length, crc = crc32(f.data);
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true);
+    lh.setUint16(12, 0x21, true); lh.setUint32(14, crc, true); lh.setUint32(18, len, true); lh.setUint32(22, len, true);
+    lh.setUint16(26, nm.length, true);
+    parts.push(lh.buffer, nm, f.data);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
+    ch.setUint16(14, 0x21, true); ch.setUint32(16, crc, true); ch.setUint32(20, len, true); ch.setUint32(24, len, true);
+    ch.setUint16(28, nm.length, true); ch.setUint32(42, off, true);
+    central.push(ch.buffer, nm);
+    off += 30 + nm.length + len; cdSize += 46 + nm.length;
+  }
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+  end.setUint32(12, cdSize, true); end.setUint32(16, off, true);
+  return new Blob([...parts, ...central, end.buffer], {type: 'application/zip'});
+}
+function readZip(buf){
+  const v = new DataView(buf), dec = new TextDecoder(), out = {}; let pos = 0;
+  while (pos + 30 <= buf.byteLength && v.getUint32(pos, true) === 0x04034b50){
+    if (v.getUint16(pos + 8, true) !== 0) throw new Error('compressed');
+    const size = v.getUint32(pos + 18, true), nl = v.getUint16(pos + 26, true), el = v.getUint16(pos + 28, true);
+    const name = dec.decode(new Uint8Array(buf, pos + 30, nl));
+    const start = pos + 30 + nl + el;
+    out[name] = buf.slice(start, start + size);
+    pos = start + size;
+  }
+  return out;
+}
+$('#sBackup').addEventListener('click', async () => {
+  if (!recs.length){ toast('אין עדיין הקלטות לגבות'); return; }
+  toast('מכין גיבוי…');
+  const files = [], list = [];
+  for (const r of recs){
+    const file = `audio/${r.id}.${extFor(r.mime)}`;
+    files.push({name: file, data: new Uint8Array(await r.blob.arrayBuffer())});
+    const {blob, ...m} = r; list.push({...m, file});
+  }
+  const manifest = {app: 'hakoli', version: 1, created: Date.now(), cats, recs: list};
+  files.unshift({name: 'hakoli.json', data: new TextEncoder().encode(JSON.stringify(manifest, null, 1))});
+  const d = new Date().toISOString().slice(0, 10);
+  download(makeZip(files), `hakoli-backup-${d}.zip`);
+});
+$('#sRestore').addEventListener('click', () => $('#restoreInput').click());
+$('#restoreInput').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const z = readZip(await f.arrayBuffer());
+    const m = JSON.parse(new TextDecoder().decode(z['hakoli.json']));
+    if (m.app !== 'hakoli') throw new Error('bad');
+    for (const c of m.cats || []) if (!cats.find(x => x.id === c.id)) cats.push(c);
+    await saveCats();
+    let n = 0;
+    for (const r of m.recs){
+      if (recs.find(x => x.id === r.id) || !z[r.file]) continue;
+      const {file, ...rest} = r;
+      const rec = {...rest, blob: new Blob([z[file]], {type: r.mime})};
+      await putRec(rec); recs.push(rec); n++;
+    }
+    renderCats(); renderList(); renderCatManage(); updateStorage();
+    toast(n ? `שוחזרו ${n} הקלטות` : 'כל ההקלטות מהגיבוי כבר קיימות');
+  } catch (err){ toast('הקובץ הזה לא נראה כמו גיבוי של האפליקציה'); }
+});
+async function requestPersist(){ try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (e){} }
+async function updateStorage(){
+  let txt = '';
+  try {
+    const est = await navigator.storage.estimate();
+    const persisted = navigator.storage.persisted ? await navigator.storage.persisted() : false;
+    txt = `תופס ${(est.usage / 1048576).toFixed(1)} MB` +
+      `<small>${persisted ? 'האחסון מוגן: הטלפון לא ימחק אותו כדי לפנות מקום' : 'האחסון עדיין לא מוגן. התקנה למסך הבית בדרך כלל מגינה עליו.'}</small>`;
+  } catch (e){ txt = 'לא ניתן לבדוק את האחסון'; }
+  $('#sStorage').innerHTML = txt;
+}
+$('#btnSettings').addEventListener('click', () => { renderCatManage(); updateStorage(); openSheet('sheetSettings'); });
+
+/* ---------- init ---------- */
+(async function init(){
+  try {
+    cats = (await getMeta('cats')) || DEFAULT_CATS.slice();
+    if (!(await getMeta('cats'))) await saveCats();
+    settings = Object.assign(settings, (await getMeta('settings')) || {});
+    recs = await getAllRecs();
+  } catch (e){ toast('שגיאה בטעינת הנתונים'); }
+  renderCats(); renderList(); renderControls();
+  const q = new URLSearchParams(location.search);
+  if (q.has('shared')){
+    const n = +q.get('shared');
+    history.replaceState(null, '', location.pathname);
+    if (n > 0) toast(n === 1 ? 'ההקלטה מהשיתוף נוספה' : `נוספו ${n} הקלטות מהשיתוף`);
+    else toast('לא נמצא קובץ שמע בשיתוף');
+  }
+  // fill in missing durations (shared files)
+  for (const r of recs.filter(r => !r.duration)){
+    r.duration = await getDuration(r.blob);
+    if (r.duration){ await putRec(r); renderList(); }
+  }
+})();
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+</script>
+</body>
+</html>
