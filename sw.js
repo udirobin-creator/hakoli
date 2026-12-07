@@ -1,9 +1,12 @@
 // הקול שלי – service worker: offline app shell + receiving shared audio files
-const CACHE = 'hakoli-v2';
+const CACHE = 'hakoli-v3';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  // cache:'reload' skips the browser's HTTP cache so a new version is really fetched
+  e.waitUntil(caches.open(CACHE)
+    .then(c => c.addAll(ASSETS.map(u => new Request(u, {cache: 'reload'}))))
+    .then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
@@ -58,14 +61,29 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
-  // cache first, refresh in the background
+  if (url.pathname.endsWith('.zip')) return; // big download, never cache
+
+  // the page itself: network first, so updates show up right away; cache when offline
+  if (e.request.mode === 'navigate'){
+    e.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      try {
+        const r = await fetch(e.request, {cache: 'no-cache'});
+        if (r && r.ok){ cache.put('./', r.clone()); return r; }
+      } catch (err){}
+      return (await cache.match('./')) || (await cache.match('./index.html')) || Response.error();
+    })());
+    return;
+  }
+
+  // icons and manifest: cache first, refresh in the background
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const cached = await cache.match(e.request, {ignoreSearch: true});
     const net = fetch(e.request).then(r => {
-      if (r && r.ok) cache.put(e.request.mode === 'navigate' ? './' : e.request, r.clone());
+      if (r && r.ok) cache.put(e.request, r.clone());
       return r;
     }).catch(() => null);
-    return cached || (await net) || (await cache.match('./')) || Response.error();
+    return cached || (await net) || Response.error();
   })());
 });

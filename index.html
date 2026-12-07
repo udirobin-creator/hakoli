@@ -320,11 +320,13 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   <div class="grab"></div>
   <h2>הגדרות וגיבוי</h2>
   <button class="row-btn" id="sBackup"><svg><use href="#i-save"/></svg><div>גיבוי כל ההקלטות<small>מוריד קובץ ZIP אחד. כדאי לשמור עותק בדרייב.</small></div></button>
+  <button class="row-btn" id="sReady"><svg><use href="#i-restore"/></svg><div>הוספת מדיטציות מוכנות<small>9 מדיטציות ומנטרות בקול נשי. מוסיף רק מה שעוד לא קיים.</small></div></button>
   <button class="row-btn" id="sRestore"><svg><use href="#i-restore"/></svg><div>שחזור מגיבוי<small>טוען קובץ גיבוי שנוצר באפליקציה. הקלטות קיימות לא נמחקות.</small></div></button>
   <div class="row-btn" style="cursor:default"><svg><use href="#i-shield"/></svg><div id="sStorage">בודק אחסון…</div></div>
   <h2 style="margin-top:22px;font-size:17px">קטגוריות</h2>
   <div id="catManage"></div>
   <p class="note">ההקלטות נשמרות רק בטלפון הזה, בתוך האפליקציה. הסרת האפליקציה או ניקוי נתוני האתר מוחקים אותן, לכן כדאי לגבות מדי פעם.</p>
+  <p class="note" style="opacity:.6">גרסה 3</p>
 </section>
 
 <!-- New category -->
@@ -405,7 +407,7 @@ function renderList(){
   if (!items.length){
     $('#list').innerHTML = recs.length
       ? `<div class="empty"><b>אין כאן הקלטות עדיין</b>אפשר להקליט חדשה או לשייך הקלטה קיימת לקטגוריה הזאת.</div>`
-      : `<div class="empty"><b>ברוך הבא</b>לוחצים על "הקלטה" כדי להקליט מדיטציה או מנטרה בקול שלך,<br>או על "ייבוא" כדי להוסיף קובץ שמור.<br>אפשר גם לשתף הקלטה מוואטסאפ ישירות לאפליקציה.</div>`;
+      : `<div class="empty"><b>ברוך הבא</b>לוחצים על "הקלטה" כדי להקליט מדיטציה או מנטרה בקול שלך,<br>או על "ייבוא" כדי להוסיף קובץ שמור.<br>אפשר גם לשתף הקלטה מוואטסאפ ישירות לאפליקציה.<br><br><button class="btn primary" id="emptyReady" style="flex:none;padding:12px 22px">הוספת מדיטציות מוכנות</button></div>`;
     return;
   }
   $('#list').innerHTML = items.map(r => {
@@ -434,6 +436,7 @@ $('#cats').addEventListener('click', e => {
   filter = b.dataset.cat; renderCats(); renderList();
 });
 $('#list').addEventListener('click', async e => {
+  if (e.target.closest('#emptyReady')) return loadReady();
   const a = e.target.closest('[data-act]'); if (!a) return;
   const id = a.closest('.card').dataset.id;
   const r = recs.find(x => x.id === id); if (!r) return;
@@ -988,8 +991,22 @@ $('#sBackup').addEventListener('click', async () => {
 $('#sRestore').addEventListener('click', () => $('#restoreInput').click());
 $('#restoreInput').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  toast('משחזר…');
+  restoreZip(await f.arrayBuffer());
+});
+// ready-made meditations live on the site next to the app
+async function loadReady(){
+  toast('מוריד מדיטציות מוכנות…');
   try {
-    const z = readZip(await f.arrayBuffer());
+    const r = await fetch('hakoli-meditations.zip', {cache: 'no-store'});
+    if (!r.ok) throw new Error(r.status);
+    await restoreZip(await r.arrayBuffer());
+  } catch (e){ toast('ההורדה נכשלה. צריך חיבור לאינטרנט.'); }
+}
+$('#sReady').addEventListener('click', () => { closeSheet(); loadReady(); });
+async function restoreZip(buf){
+  try {
+    const z = readZip(buf);
     const m = JSON.parse(new TextDecoder().decode(z['hakoli.json']));
     if (m.app !== 'hakoli') throw new Error('bad');
     for (const c of m.cats || []) if (!cats.find(x => x.id === c.id)) cats.push(c);
@@ -1004,7 +1021,7 @@ $('#restoreInput').addEventListener('change', async e => {
     renderCats(); renderList(); renderCatManage(); updateStorage();
     toast(n ? `שוחזרו ${n} הקלטות` : 'כל ההקלטות מהגיבוי כבר קיימות');
   } catch (err){ toast('הקובץ הזה לא נראה כמו גיבוי של האפליקציה'); }
-});
+}
 async function requestPersist(){ try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (e){} }
 async function updateStorage(){
   let txt = '';
