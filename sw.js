@@ -1,5 +1,5 @@
 // הקול שלי – service worker: offline app shell + receiving shared audio files
-const CACHE = 'hakoli-v1';
+const CACHE = 'hakoli-v2';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
