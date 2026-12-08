@@ -23,7 +23,7 @@ body{min-height:100dvh;padding-bottom:190px;
   overscroll-behavior-y:contain}
 body.lock{overflow:hidden}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
-input,select{font:inherit;color:inherit}
+input,select,textarea{font:inherit;color:inherit}
 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .solid{fill:currentColor;stroke:none}
 
@@ -153,6 +153,33 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .cat-row{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
 .cat-row .n{flex:1}
 .cat-row .c{color:var(--muted);font-size:13px}
+
+/* journal */
+[hidden]{display:none!important}
+.top-btns{display:flex;gap:2px}
+textarea.input{min-height:96px;resize:none;line-height:1.55}
+.feel-for{color:var(--muted);font-size:14px;margin:-8px 0 14px}
+.moods{display:flex;gap:6px;margin:0 0 18px}
+.mood{flex:1;padding:10px 0 8px;border-radius:14px;background:var(--card);display:flex;flex-direction:column;align-items:center;
+  gap:4px;font-size:12px;color:var(--muted);border:1px solid transparent;transition:background .15s}
+.mood b{font-size:28px;font-weight:normal;line-height:1.1;filter:grayscale(.5);opacity:.75;transition:all .15s}
+.mood.on{border-color:var(--accent);background:var(--card2);color:var(--text)}
+.mood.on b{filter:none;opacity:1;transform:scale(1.12)}
+.j-stats{display:flex;gap:10px;margin-bottom:14px}
+.j-stat{flex:1;background:var(--card);border-radius:14px;padding:10px 12px;text-align:center}
+.j-stat b{display:block;font-size:20px;font-weight:600;color:var(--gold)}
+.j-stat span{font-size:12px;color:var(--muted)}
+.j-day{font-size:13px;color:var(--muted);margin:16px 4px 8px}
+.jentry{background:var(--card);border-radius:var(--r);padding:12px 12px 12px 4px;margin-bottom:8px;display:flex;gap:12px;align-items:flex-start}
+.jentry .e{font-size:28px;line-height:1.2}
+.jentry .b{flex:1;min-width:0}
+.jentry .h{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jentry .d{font-size:13px;color:var(--muted);margin-top:2px}
+.jentry .n{margin-top:8px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.jentry .icon-btn{width:36px;height:36px;margin-top:-4px}
+.feel-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px;border-radius:14px;
+  background:var(--card);color:var(--text);font-size:15px;margin-bottom:12px}
+.feel-btn svg{color:var(--gold)}
 </style>
 </head>
 <body>
@@ -177,6 +204,8 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   <symbol id="i-restore" viewBox="0 0 24 24"><path d="M12 20V9M7.5 13.5L12 9l4.5 4.5M5 5h14"/></symbol>
   <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8 8-9 9z"/><circle cx="8.5" cy="8.5" r="1.4"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M5.5 18V5.5a2 2 0 0 1 2-2h11v14h-11a2 2 0 0 0-2 2 2 2 0 0 0 2 2h11M9.5 8h5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8.2-7.5 9.5-4.3-1.3-7.5-5-7.5-9.5V6z"/></symbol>
 </svg>
 
@@ -185,7 +214,10 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
     <h1>הקול שלי</h1>
     <div class="sub" id="count"></div>
   </div>
-  <button class="icon-btn" id="btnSettings" aria-label="הגדרות וגיבוי"><svg><use href="#i-more"/></svg></button>
+  <div class="top-btns">
+    <button class="icon-btn" id="btnJournal" aria-label="יומן"><svg><use href="#i-book"/></svg></button>
+    <button class="icon-btn" id="btnSettings" aria-label="הגדרות וגיבוי"><svg><use href="#i-more"/></svg></button>
+  </div>
 </header>
 
 <nav class="chips" id="cats"></nav>
@@ -250,6 +282,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
     <button class="big" id="pPP" aria-label="נגן/השהה"><svg><use href="#i-play"/></svg></button>
     <button class="skip" id="pBack" aria-label="אחורה 15 שניות"><svg><use href="#i-back"/></svg><span>15</span></button>
   </div>
+  <button class="feel-btn" id="pFeel"><svg><use href="#i-book"/></svg>תיעוד ההרגשה ביומן</button>
 
   <div class="sect">
     <h3><svg><use href="#i-repeat"/></svg>חזרות</h3>
@@ -319,14 +352,42 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 <section class="sheet" id="sheetSettings" aria-label="הגדרות">
   <div class="grab"></div>
   <h2>הגדרות וגיבוי</h2>
-  <button class="row-btn" id="sBackup"><svg><use href="#i-save"/></svg><div>גיבוי כל ההקלטות<small>מוריד קובץ ZIP אחד. כדאי לשמור עותק בדרייב.</small></div></button>
+  <button class="row-btn" id="sBackup"><svg><use href="#i-save"/></svg><div>גיבוי ההקלטות והיומן<small>מוריד קובץ ZIP אחד. כדאי לשמור עותק בדרייב.</small></div></button>
   <button class="row-btn" id="sReady"><svg><use href="#i-restore"/></svg><div>הוספת מדיטציות מוכנות<small>9 מדיטציות ומנטרות בקול נשי. מוסיף רק מה שעוד לא קיים.</small></div></button>
   <button class="row-btn" id="sRestore"><svg><use href="#i-restore"/></svg><div>שחזור מגיבוי<small>טוען קובץ גיבוי שנוצר באפליקציה. הקלטות קיימות לא נמחקות.</small></div></button>
   <div class="row-btn" style="cursor:default"><svg><use href="#i-shield"/></svg><div id="sStorage">בודק אחסון…</div></div>
   <h2 style="margin-top:22px;font-size:17px">קטגוריות</h2>
   <div id="catManage"></div>
   <p class="note">ההקלטות נשמרות רק בטלפון הזה, בתוך האפליקציה. הסרת האפליקציה או ניקוי נתוני האתר מוחקים אותן, לכן כדאי לגבות מדי פעם.</p>
-  <p class="note" style="opacity:.6">גרסה 3</p>
+  <p class="note" style="opacity:.6">גרסה 4</p>
+</section>
+
+<!-- Feeling entry -->
+<section class="sheet" id="sheetFeel" aria-label="תיעוד הרגשה">
+  <div class="grab"></div>
+  <h2 id="feelTitle">איך ההרגשה עכשיו?</h2>
+  <div class="feel-for" id="feelFor"></div>
+  <div class="moods" id="moods">
+    <button class="mood" data-m="1"><b>😣</b>קשה</button>
+    <button class="mood" data-m="2"><b>😕</b>לא משהו</button>
+    <button class="mood" data-m="3"><b>😐</b>רגיל</button>
+    <button class="mood" data-m="4"><b>🙂</b>טוב</button>
+    <button class="mood" data-m="5"><b>😌</b>שליו</button>
+  </div>
+  <div class="field"><textarea class="input" id="feelNote" maxlength="2000" placeholder="כמה מילים על ההרגשה, מה עלה במדיטציה… (לא חובה)"></textarea></div>
+  <div class="btns">
+    <button class="btn ghost" id="feelSkip">דילוג</button>
+    <button class="btn primary" id="feelSave">שמירה ביומן</button>
+  </div>
+  <div class="btns" id="feelDelRow" hidden><button class="btn danger" id="feelDel">מחיקת הרשומה</button></div>
+</section>
+
+<!-- Journal -->
+<section class="sheet" id="sheetJournal" aria-label="יומן">
+  <div class="grab"></div>
+  <h2>היומן שלי</h2>
+  <div id="jBody"></div>
+  <div class="btns"><button class="btn primary" id="jNew">+ רשומה חדשה</button></div>
 </section>
 
 <!-- New category -->
@@ -386,7 +447,8 @@ const DEFAULT_CATS = [
   {id:'med', name:'מדיטציות'}, {id:'mantra', name:'מנטרות'},
   {id:'morning', name:'בוקר'}, {id:'sleep', name:'שינה'}
 ];
-let recs = [], cats = [], filter = 'all';
+let recs = [], cats = [], filter = 'all', journal = [];
+const saveJournal = () => setMeta('journal', journal);
 let settings = {repeat:'once', count:108, gap:0, bg:'none', bgVol:35, voiceVol:100};
 const saveSettings = () => setMeta('settings', settings);
 const saveCats = () => setMeta('cats', cats);
@@ -741,6 +803,8 @@ voice.addEventListener('ended', () => {
     if (settings.gap) gapTimer = setTimeout(go, settings.gap * 1000); else go();
   } else {
     playing = false;
+    // ask how it felt, unless it was a sleep track or the sleep timer is running
+    if (cur && cur.category !== 'sleep' && !sleepEnd){ const r = cur; setTimeout(() => openFeel(r), 700); }
     if (!sleepEnd) bgA.pause();
   }
   updateUI();
@@ -975,7 +1039,7 @@ function readZip(buf){
   return out;
 }
 $('#sBackup').addEventListener('click', async () => {
-  if (!recs.length){ toast('אין עדיין הקלטות לגבות'); return; }
+  if (!recs.length && !journal.length){ toast('אין עדיין מה לגבות'); return; }
   toast('מכין גיבוי…');
   const files = [], list = [];
   for (const r of recs){
@@ -983,7 +1047,7 @@ $('#sBackup').addEventListener('click', async () => {
     files.push({name: file, data: new Uint8Array(await r.blob.arrayBuffer())});
     const {blob, ...m} = r; list.push({...m, file});
   }
-  const manifest = {app: 'hakoli', version: 1, created: Date.now(), cats, recs: list};
+  const manifest = {app: 'hakoli', version: 1, created: Date.now(), cats, recs: list, journal};
   files.unshift({name: 'hakoli.json', data: new TextEncoder().encode(JSON.stringify(manifest, null, 1))});
   const d = new Date().toISOString().slice(0, 10);
   download(makeZip(files), `hakoli-backup-${d}.zip`);
@@ -1018,8 +1082,11 @@ async function restoreZip(buf){
       const rec = {...rest, blob: new Blob([z[file]], {type: r.mime})};
       await putRec(rec); recs.push(rec); n++;
     }
-    renderCats(); renderList(); renderCatManage(); updateStorage();
-    toast(n ? `שוחזרו ${n} הקלטות` : 'כל ההקלטות מהגיבוי כבר קיימות');
+    let j = 0;
+    for (const e of m.journal || []) if (!journal.find(x => x.id === e.id)){ journal.push(e); j++; }
+    if (j) await saveJournal();
+    renderCats(); renderList(); renderCatManage(); updateStorage(); renderJournal();
+    toast(n || j ? `שוחזרו ${n} הקלטות` + (j ? ` ו-${j} רשומות יומן` : '') : 'כל מה שבגיבוי כבר קיים');
   } catch (err){ toast('הקובץ הזה לא נראה כמו גיבוי של האפליקציה'); }
 }
 async function requestPersist(){ try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (e){} }
@@ -1035,6 +1102,86 @@ async function updateStorage(){
 }
 $('#btnSettings').addEventListener('click', () => { renderCatManage(); updateStorage(); openSheet('sheetSettings'); });
 
+/* ---------- journal ---------- */
+const MOODS = {1:'😣', 2:'😕', 3:'😐', 4:'🙂', 5:'😌'};
+let feelEdit = null, feelRec = null, feelMood = 0;
+function setMood(m){ feelMood = m; $$('#moods .mood').forEach(b => b.classList.toggle('on', +b.dataset.m === m)); }
+function openFeel(rec, entry){
+  if (stack.includes('sheetFeel')) return;
+  feelEdit = entry || null; feelRec = rec || null;
+  $('#feelTitle').textContent = entry ? 'עריכת רשומה' : 'איך ההרגשה עכשיו?';
+  const name = entry ? entry.recName : rec && rec.name;
+  $('#feelFor').textContent = entry
+    ? (name ? name + ' · ' : '') + fmtDate(entry.t) + ' ' + fmtTime(entry.t)
+    : (name ? 'אחרי: ' + name : 'רשומה חופשית');
+  setMood(entry ? entry.mood : 0);
+  $('#feelNote').value = entry ? entry.note : '';
+  $('#feelSkip').textContent = entry ? 'ביטול' : 'דילוג';
+  $('#feelDelRow').hidden = !entry;
+  openSheet('sheetFeel');
+}
+function fmtTime(t){ return new Date(t).toLocaleTimeString('he-IL', {hour:'2-digit', minute:'2-digit'}); }
+$('#moods').addEventListener('click', e => { const b = e.target.closest('.mood'); if (b) setMood(+b.dataset.m); });
+$('#feelSkip').addEventListener('click', closeSheet);
+$('#feelSave').addEventListener('click', async () => {
+  const note = $('#feelNote').value.trim();
+  if (!feelMood && !note){ toast('בוחרים הרגשה או כותבים כמה מילים'); return; }
+  if (feelEdit){ feelEdit.mood = feelMood; feelEdit.note = note; }
+  else journal.push({id: uid(), t: Date.now(), mood: feelMood, note,
+    recId: feelRec ? feelRec.id : null, recName: feelRec ? feelRec.name : ''});
+  await saveJournal(); renderJournal(); closeSheet();
+  toast(feelEdit ? 'הרשומה עודכנה' : 'נשמר ביומן');
+});
+$('#feelDel').addEventListener('click', async () => {
+  if (!feelEdit || !confirm('למחוק את הרשומה מהיומן?')) return;
+  journal = journal.filter(x => x.id !== feelEdit.id);
+  await saveJournal(); renderJournal(); closeSheet(); toast('הרשומה נמחקה');
+});
+const dayKey = t => { const d = new Date(t); return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(); };
+function streak(){
+  const days = new Set(journal.map(e => dayKey(e.t)));
+  const d = new Date(); let n = 0;
+  if (!days.has(dayKey(d))) d.setDate(d.getDate() - 1); // today not logged yet doesn't break it
+  while (days.has(dayKey(d))){ n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function dayLabel(t){
+  const k = dayKey(t), now = new Date(), y = new Date(); y.setDate(y.getDate() - 1);
+  if (k === dayKey(now)) return 'היום';
+  if (k === dayKey(y)) return 'אתמול';
+  return new Date(t).toLocaleDateString('he-IL', {weekday:'long', day:'numeric', month:'long'});
+}
+function renderJournal(){
+  if (!journal.length){
+    $('#jBody').innerHTML = `<div class="empty" style="padding:30px 10px"><b>היומן עוד ריק</b>בסוף כל מדיטציה האפליקציה תשאל איך ההרגשה.<br>אפשר גם לכתוב רשומה בכל רגע.</div>`;
+    return;
+  }
+  const weekAgo = Date.now() - 7 * 864e5;
+  const week = journal.filter(e => e.t >= weekAgo && e.mood);
+  const avg = week.length ? week.reduce((s, e) => s + e.mood, 0) / week.length : 0;
+  let html = `<div class="j-stats">
+    <div class="j-stat"><b>${journal.length}</b><span>רשומות</span></div>
+    <div class="j-stat"><b>${streak()}</b><span>ימים ברצף</span></div>
+    <div class="j-stat"><b>${avg ? MOODS[Math.round(avg)] : '–'}</b><span>ממוצע השבוע</span></div></div>`;
+  let lastDay = '';
+  for (const e of journal.slice().sort((a, b) => b.t - a.t)){
+    const k = dayKey(e.t);
+    if (k !== lastDay){ html += `<div class="j-day">${esc(dayLabel(e.t))}</div>`; lastDay = k; }
+    html += `<div class="jentry" data-id="${e.id}"><div class="e">${MOODS[e.mood] || '📝'}</div>
+      <div class="b"><div class="h">${esc(e.recName || 'רשומה חופשית')}</div><div class="d">${fmtTime(e.t)}</div>
+      ${e.note ? `<div class="n">${esc(e.note)}</div>` : ''}</div>
+      <button class="icon-btn" data-act="edit" aria-label="עריכה">${icon('i-tag')}</button></div>`;
+  }
+  $('#jBody').innerHTML = html;
+}
+$('#jBody').addEventListener('click', e => {
+  const el = e.target.closest('.jentry'); if (!el) return;
+  const entry = journal.find(x => x.id === el.dataset.id); if (entry) openFeel(null, entry);
+});
+$('#jNew').addEventListener('click', () => openFeel(null));
+$('#btnJournal').addEventListener('click', () => { renderJournal(); openSheet('sheetJournal'); });
+$('#pFeel').addEventListener('click', () => openFeel(cur));
+
 /* ---------- init ---------- */
 (async function init(){
   try {
@@ -1042,6 +1189,7 @@ $('#btnSettings').addEventListener('click', () => { renderCatManage(); updateSto
     if (!(await getMeta('cats'))) await saveCats();
     settings = Object.assign(settings, (await getMeta('settings')) || {});
     recs = await getAllRecs();
+    journal = (await getMeta('journal')) || [];
   } catch (e){ toast('שגיאה בטעינת הנתונים'); }
   renderCats(); renderList(); renderControls();
   const q = new URLSearchParams(location.search);
